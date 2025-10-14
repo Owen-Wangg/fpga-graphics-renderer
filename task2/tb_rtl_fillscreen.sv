@@ -33,15 +33,18 @@ module tb_rtl_fillscreen ();
     start  = 0;
     colour = 0;
     rst_n  = 0;
-    #50;
+    #10;
     rst_n = 1;
-    #20;
+    #10;
+    assert (DUT.p_state == 3'b000);
 
     //Start
     $display("Start asserted");
     start = 1;
+    #10 assert (DUT.p_state == 3'b001);
     //wait for done
     wait (done);
+    assert (DUT.p_state == 3'b010);
     $display("Done asseerted");
     assert (vga_x == 159 && vga_y == 119) $display("Last pixel: x=%0d y=%0d", vga_x, vga_y);
     else $error("Error, Last pixel: x=%0d y=%0d", vga_x, vga_y);
