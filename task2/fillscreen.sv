@@ -33,7 +33,7 @@ module fillscreen (
 
   // Next state logic
   always_comb begin
-    case (n_state)
+    case (p_state)
       IDLE: begin
         if (start) n_state = DRAWING;
         else n_state = IDLE;
