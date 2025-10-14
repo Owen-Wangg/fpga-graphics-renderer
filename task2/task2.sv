@@ -22,19 +22,49 @@ module task2 (
 );
 
   // instantiate and connect the VGA adapter and your module
+  logic start, done, plot;
+  logic VGA_BLANK, VGA_SYNC;
   logic [2:0] colour;
-  logic start, done;
+  logic [9:0] VGA_R_10, VGA_G_10, VGA_B_10;
+  logic [7:0] x;
+  logic [6:0] y;
 
-  fillscreen FILL (
+  fillscreen fill_u0 (
       .clk(CLOCK_50),
       .rst_n(KEY[3]),
-      .colour(colour),
+      .colour(),
       .start(start),
       .done(done),
-      .vga_x(VGA_X),
-      .vga_y(VGA_Y),
-      .vga_colour(VGA_COLOUR),
-      .vga_plot(VGA_PLOT)
+      .vga_x(x),
+      .vga_y(y),
+      .vga_colour(colour),
+      .vga_plot(plot)
   );
+
+  vga_adapter #(
+      .RESOLUTION("160x120")
+  ) vga_u0 (
+      .resetn(KEY[3]),
+      .clock(CLOCK_50),
+      .colour(colour),
+      .x(x),
+      .y(y),
+      .plot(plot),
+      .VGA_R(VGA_R_10),
+      .VGA_G(VGA_G_10),
+      .VGA_B(VGA_B_10),
+      .*
+  );
+
+  //Outputs
+  assign start = KEY[0];
+  assign HEX0 = done ? 7'b0110000 : 7'b1111110;
+  assign VGA_X = x;
+  assign VGA_Y = y;
+  assign VGA_R = VGA_R_10[9:2];
+  assign VGA_G = VGA_G_10[9:2];
+  assign VGA_B = VGA_B_10[9:2];
+  assign VGA_COLOUR = colour;
+  assign VGA_PLOT = plot;
 
 endmodule : task2
