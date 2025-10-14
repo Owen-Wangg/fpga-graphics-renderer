@@ -25,8 +25,10 @@ module tb_rtl_fillscreen ();
   );
 
   //Clock
-  initial clk = 0;
-  always #10 clk = ~clk;
+  initial begin
+    clk = 0;
+    forever #10 clk = ~clk;
+  end
 
   initial begin
     //reset
@@ -53,7 +55,7 @@ module tb_rtl_fillscreen ();
     #50;
     start = 0;
     #50;
-    $display("Deasserted start. Done should clear soon.");
+    $display("Deasserted start.");
     assert (!done);
     else $error("Done stuck high");
     $finish;
