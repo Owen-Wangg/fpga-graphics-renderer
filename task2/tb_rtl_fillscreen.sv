@@ -56,7 +56,7 @@ module tb_rtl_fillscreen ();
     start = 0;
     #50;
     $display("Deasserted start.");
-    assert (!done);
+    assert (!done)
     else $error("Done stuck high");
     $finish;
   end
@@ -64,8 +64,8 @@ module tb_rtl_fillscreen ();
   //check pixel out
   always @(posedge clk) begin
     if (vga_plot) begin
-      assert (vga_color == vga_x[2:0]);
-      else $error("colour mismatch at pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
+      assert (vga_colour == vga_x[2:0])
+    else $error("colour mismatch at pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
     end
   end
 endmodule : tb_rtl_fillscreen

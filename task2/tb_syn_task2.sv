@@ -66,7 +66,7 @@ module tb_syn_task2 ();
     if (VGA_PLOT) begin
       total_pixels++;
 
-      assert (VGA_COLOUR === VGA_X[2:0]);
+      assert (VGA_COLOUR === VGA_X[2:0])
       else begin
         $error("Colour mismatch at X=%0d Y=%0d: got %0d expected %0d", VGA_X, VGA_Y, VGA_COLOUR,
                VGA_X[2:0]);
