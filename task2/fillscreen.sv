@@ -60,7 +60,7 @@ module fillscreen (
       y_counter <= 7'd0;
       done <= 1'b0;
     end else begin
-      unique case (n_state)
+      unique case (p_state)
         IDLE: begin
           done <= 1'b0;
           if (start) begin
@@ -71,7 +71,7 @@ module fillscreen (
 
         DRAWING: begin
           // Increment counters
-          if (y_counter == 7'd119) begin
+          if (y_counter == 7'd120) begin
             y_counter <= 7'd0;
             if (x_counter == 8'd159) begin
               // Stay at last position
@@ -94,7 +94,7 @@ module fillscreen (
   assign vga_x = x_counter;
   assign vga_y = y_counter;
   assign vga_colour = x_counter[2:0];  // x mod 8
-  assign vga_plot = (n_state == DRAWING);
+  assign vga_plot = (p_state == DRAWING);
 
 endmodule
 
