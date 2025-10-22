@@ -1,6 +1,7 @@
 module tb_rtl_task2 ();
 
   // Your testbench goes here. Our toplevel will give up after 1,000,000 ticks.
+  timeunit 1ns; timeprecision 1ps;
   logic CLOCK_50;
   logic [3:0] KEY;
   logic [9:0] SW;
@@ -74,7 +75,7 @@ module tb_rtl_task2 ();
     if (fail_pixels == 0) $display("PASS");
     else $display("FAIL");
 
-    $finish;
+    $stop;
   end
 
   //assert output logic from internal

@@ -11,6 +11,12 @@ module tb_rtl_fillscreen ();
   logic [2:0] vga_colour;
   logic vga_plot;
 
+  //Scoreboard
+  int total_pixels = 0;
+  int pass_pixels = 0;
+  int fail_pixels = 0;
+  int state_errors = 0;
+
   //instantiate DUT
   fillscreen DUT (
       .clk(clk),
@@ -38,21 +44,35 @@ module tb_rtl_fillscreen ();
     #10;
     rst_n = 1;
     #10;
-    assert (DUT.p_state == 3'b000);
+    assert (DUT.p_state == 3'b000)
+    else begin
+      $display("Actual state: %b", DUT.p_state);
+      state_errors++;
+    end
 
     //Start
     $display("Start asserted");
     start = 1;
     #20
     assert (DUT.p_state == 3'b001)
-    else $display("Actual state: %b", DUT.p_state);
+    else begin
+      $display("Actual state: %b", DUT.p_state);
+      state_errors++;
+    end
+
     //wait for done
     wait (done);
-    assert (DUT.p_state == 3'b010);
+    assert (DUT.p_state == 3'b010)
+    else begin
+      $display("Actual state: %b", DUT.p_state);
+      state_errors++;
+    end
     $display("Done asseerted");
     assert (vga_x == 159 && vga_y == 119) $display("Last pixel: x=%0d y=%0d", vga_x, vga_y);
-    else $error("Error, Last pixel: x=%0d y=%0d", vga_x, vga_y);
-
+    else begin
+      $error("Error, Last pixel: x=%0d y=%0d", vga_x, vga_y);
+      state_errors++;
+    end
     //check done deassert
     #50;
     start = 0;
@@ -60,15 +80,32 @@ module tb_rtl_fillscreen ();
     $display("Deasserted start.");
     assert (!done)
     else $error("Done stuck high");
+
+    $display("\n======================");
+    $display("     TEST SUMMARY     ");
+    $display("======================");
+    $display("Total Pixels Tested: %0d", total_pixels);
+    $display("Passes:              %0d", pass_pixels);
+    $display("Fails:               %0d", fail_pixels);
+    $display("State Fails:         %0d", state_errors);
+    $display("======================\n");
+
+    if (fail_pixels == 0) $display("PASS");
+    else $display("FAIL");
     $stop;
   end
 
   //check pixel out
   always @(posedge clk) begin
     if (vga_plot) begin
-      assert (vga_colour == vga_x[2:0])
+      total_pixels++;
+      assert (vga_colour == vga_x[2:0]) begin
+        pass_pixels++;
         $display("pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
-      else $error("colour mismatch at pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
+      end else begin
+        $error("colour mismatch at pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
+        fail_pixels++;
+      end
     end
   end
 endmodule : tb_rtl_fillscreen
