@@ -29,14 +29,14 @@ module circle(input logic clk, input logic rst_n, input logic [2:0] colour,
 
      // Next state logic
      always_comb begin
-          case (p_state)
+          unique case (p_state)
                IDLE: begin
                     if (start) n_state = DRAWING;
                     else n_state = IDLE;
                end
 
                DRAWING: begin
-                    if (offset_x > offset_y) n_state = DONE_STATE;
+                    if (offset_x < offset_y) n_state = DONE_STATE;
                     else n_state = DRAWING;
                end
 
@@ -87,8 +87,8 @@ module circle(input logic clk, input logic rst_n, input logic [2:0] colour,
                                    end
 
                                    3'd1: begin
-                                        vga_x <= centre_x + offset_x;
-                                        vga_y <= centre_y + offset_y;
+                                        vga_x <= centre_x + offset_y;
+                                        vga_y <= centre_y + offset_x;
                                    end
 
                                    3'd2: begin
@@ -97,8 +97,8 @@ module circle(input logic clk, input logic rst_n, input logic [2:0] colour,
                                    end
 
                                    3'd3: begin
-                                        vga_x <= centre_x - offset_x;
-                                        vga_y <= centre_y + offset_y;
+                                        vga_x <= centre_x - offset_y;
+                                        vga_y <= centre_y + offset_x;
                                    end
 
                                    3'd4: begin
@@ -107,8 +107,8 @@ module circle(input logic clk, input logic rst_n, input logic [2:0] colour,
                                    end
 
                                    3'd5: begin
-                                        vga_x <= centre_x - offset_x;
-                                        vga_y <= centre_y - offset_y;
+                                        vga_x <= centre_x - offset_y;
+                                        vga_y <= centre_y - offset_x;
                                    end
 
                                    3'd6: begin
@@ -117,10 +117,11 @@ module circle(input logic clk, input logic rst_n, input logic [2:0] colour,
                                    end
 
                                    3'd7: begin
-                                        vga_x <= centre_x + offset_x;
-                                        vga_y <= centre_y - offset_y;
+                                        vga_x <= centre_x + offset_y;
+                                        vga_y <= centre_y - offset_x;
                                    end
                               endcase
+                              vga_plot <= 1'b1;
                               octant <= octant + 3'd1;
                          end else begin
                               octant <= 3'd0;
@@ -144,4 +145,3 @@ module circle(input logic clk, input logic rst_n, input logic [2:0] colour,
 
 
 endmodule
-
