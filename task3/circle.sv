@@ -68,25 +68,44 @@ module circle (
     endcase
   end
 
-  // Always block for counters and outputs
+  //Always block for outputs
+  always_comb begin
+    done = 0;
+    vga_plot = 0;
+    vga_colour = colour;
+    vga_x = 8'd0;
+    vga_y = 7'd0;
+    unique case (p_state)
+      IDLE: ;
+      DRAWING: begin
+        if (s_vga_x >= 0 && s_vga_x <= 159 && s_vga_y >= 0 && s_vga_y <= 119) begin
+          // 3. Register outputs
+          vga_x = s_vga_x[7:0];  // Assign from signed to unsigned
+          vga_y = s_vga_y[6:0];
+          vga_plot = 1'b1;
+        end else begin
+          // 3. Do not plot
+          vga_plot = 1'b0;
+        end
+
+      end
+      DONE_STATE: begin
+        done = 1;
+      end
+      default: ;
+    endcase
+    ;
+  end
+
+  // Always block for counters and vga frame outputs
   always_ff @(posedge clk) begin
     if (!rst_n) begin
-      // outputs
-      done <= 0;
-      vga_x <= 8'd0;
-      vga_y <= 7'd0;
-      vga_colour <= 3'b010;
-      vga_plot <= 0;
       //regs
       offset_y <= 8'd0;
       offset_x <= 8'd0;
       crit <= 12'd0;
       octant <= 4'd0;
     end else begin
-      vga_colour <= 3'b010;
-      done <= 0;
-      vga_plot <= 0;
-
       unique case (p_state)
         IDLE: begin
           octant <= 3'd0;
@@ -136,17 +155,6 @@ module circle (
                 s_vga_y <= $signed(centre_y) - $signed(offset_x);
               end
             endcase
-
-            // Check if on-screen (combinational)
-            if (s_vga_x >= 0 && s_vga_x <= 159 && s_vga_y >= 0 && s_vga_y <= 119) begin
-              // 3. Register outputs
-              vga_x <= s_vga_x[7:0];  // Assign from signed to unsigned
-              vga_y <= s_vga_y[6:0];
-              vga_plot <= 1'b1;
-            end else begin
-              // 3. Do not plot
-              vga_plot <= 1'b0;
-            end
             octant <= octant + 3'd1;
 
           end else begin  // This is the 9th cycle, update crit
@@ -162,10 +170,9 @@ module circle (
           end
         end
 
-        DONE_STATE: begin
-          done <= 1;
-        end
+        default: ;
       endcase
     end
   end
+
 endmodule

@@ -23,7 +23,7 @@ module task3 (
 
   // instantiate and connect the VGA adapter and your module
   logic [2:0] colour, colour_in;
-  logic start, plot;
+  logic start, plot, reset;
   logic [9:0] VGA_R_10, VGA_G_10, VGA_B_10;
   logic VGA_BLANK, VGA_SYNC;
   logic [7:0] x;
@@ -44,7 +44,7 @@ module task3 (
 
   circle circle_u0 (
       .clk(CLOCK_50),
-      .rst_n(KEY[3]),
+      .rst_n(reset),
       .colour(colour_in),
       .centre_x(8'd80),
       .centre_y(7'd60),
@@ -59,7 +59,7 @@ module task3 (
 
   fillscreen fill_u0 (
       .clk(CLOCK_50),
-      .rst_n(KEY[3]),
+      .rst_n(reset),
       .colour(3'b000),  //black
       .start(),
       .done(done_fill),
@@ -72,7 +72,7 @@ module task3 (
   vga_adapter #(
       .RESOLUTION("160x120")
   ) vga_u0 (
-      .resetn(KEY[3]),
+      .resetn(reset),
       .clock(CLOCK_50),
       .colour(colour),
       .x(x),
@@ -84,7 +84,7 @@ module task3 (
       .*
   );
 
-  always_comb begin
+  always_comb begin : VGA_ADAPTER_INPUTS
     if (!done_fill) begin
       x = x_fill;
       y = y_fill;
@@ -98,7 +98,13 @@ module task3 (
     end
   end
 
+  always_ff @(posedge CLOCK_50 or posedge reset) begin
+    if (reset) colour_in <= 3'b010;  // default color on reset
+    else colour_in <= SW[2:0];  // update when switches change
+  end
+
   // outputs
+  assign reset = KEY[3];
   assign start = (~KEY[0] & done) ^ (done_fill);
   assign LEDR[0] = done ? 1 : 0;
   assign VGA_R = VGA_R_10[9:2];

@@ -61,14 +61,31 @@ module tb_rtl_task3 ();
     $display("Reset complete at time %0t", $time);
 
     // Start drawing
-    // #50;
-    // KEY[0] = 0;
-    // $display("Start asserted at time %0t", $time);
+    #20;
+    KEY[0] = 0;
+    #20;
+    KEY[0] = 1;
+    $display("Start asserted at time %0t", $time);
+
+    #100;
+    KEY[0] = 0;
+    #20;
+    KEY[0] = 1;
+    $display("Start asserted at time %0t", $time);
 
 
     // Wait until done asserted
     wait (DUT.done);
     $display("Done asserted at time %0t", $time);
+    SW[2:0] = 3'b101;
+    #20;
+    KEY[0] = 0;
+    #20;
+    KEY[0] = 1;
+    $display("Start asserted at time %0t", $time);
+
+    $display("COLOUR = %b", VGA_COLOUR);
+    wait (DUT.done);
 
     $display("\n======================");
     $display("     TEST SUMMARY     ");
