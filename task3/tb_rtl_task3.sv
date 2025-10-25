@@ -52,17 +52,24 @@ int fail_pixels = 0;
 initial begin
     KEY = 4'b1111;
     SW = '0;
+
     //reset
     KEY[3] = 0;
     #50;
     KEY[3] = 1;
 
+    $display("Reset complete at time %0t", $time);
+
     // Start drawing
     #50;
     KEY[0] = 0;
+    $display("Start asserted at time %0t", $time);
+
 
     // Wait until done asserted
     wait (DUT.done);
+    $display("Done asserted at time %0t", $time);
+
     $display("\n======================");
     $display("     TEST SUMMARY     ");
     $display("======================");
@@ -71,8 +78,13 @@ initial begin
     $display("Fails:               %0d", fail_pixels);
     $display("======================\n");
 
-    if (fail_pixels == 0) $display("PASS");
-    else $display("FAIL");
+    if (fail_pixels == 0 && total_pixels > 0) 
+        $display("PASS - All pixels drawn correctly");
+    else if (total_pixels == 0)
+        $display("FAIL - No pixels were drawn");
+    else 
+        $display("FAIL - Some pixels incorrect");
+
 
     $stop;
 end
@@ -90,8 +102,14 @@ always_ff @(posedge CLOCK_50) begin
         end
 
         // Assert boundaries
-        assert (VGA_X <= 159 && VGA_Y <= 119)
+        assert (VGA_X <= 8'd159 && VGA_Y <= 7'd119)
         else $error("Out-of-bound pixel: X=%0d Y=%0d", VGA_X, VGA_Y);
+
+        // Display first few pixels for debugging
+        if (total_pixels <= 10) begin
+            $display("Time %0t: Pixel %0d - X=%0d Y=%0d Color=%3b", 
+                     $time, total_pixels, VGA_X, VGA_Y, VGA_COLOUR);
+        end
     end
 end
 
