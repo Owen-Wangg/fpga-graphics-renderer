@@ -25,7 +25,7 @@ module circle (
 
   logic [7:0] offset_x, offset_y;
   logic signed [11:0] crit;
-  logic [2:0] octant;
+  logic [3:0] octant;
 
   logic signed [9:0] s_vga_x;  // Temporary signed X
   logic signed [8:0] s_vga_y;  // Temporary signed Y
@@ -74,7 +74,7 @@ module circle (
       offset_y <= 8'd0;
       offset_x <= 8'd0;
       crit <= 12'd0;
-      octant <= 3'd0;
+      octant <= 4'd0;
     end else begin
       vga_colour <= colour;
       done <= 0;
@@ -91,65 +91,6 @@ module circle (
         end
 
         DRAWING: begin
-          // if (octant < 3'd8) begin
-          //      unique case (octant)
-          //           3'd0: begin
-          //                vga_x <= centre_x + offset_x;
-          //                vga_y <= centre_y + offset_y;
-          //           end
-
-          //           3'd1: begin
-          //                vga_x <= centre_x + offset_y;
-          //                vga_y <= centre_y + offset_x;
-          //           end
-
-          //           3'd2: begin
-          //                vga_x <= centre_x - offset_x;
-          //                vga_y <= centre_y + offset_y;
-          //           end
-
-          //           3'd3: begin
-          //                vga_x <= centre_x - offset_y;
-          //                vga_y <= centre_y + offset_x;
-          //           end
-
-          //           3'd4: begin
-          //                vga_x <= centre_x - offset_x;
-          //                vga_y <= centre_y - offset_y;
-          //           end
-
-          //           3'd5: begin
-          //                vga_x <= centre_x - offset_y;
-          //                vga_y <= centre_y - offset_x;
-          //           end
-
-          //           3'd6: begin
-          //                vga_x <= centre_x + offset_x;
-          //                vga_y <= centre_y - offset_y;
-          //           end
-
-          //           3'd7: begin
-          //                vga_x <= centre_x + offset_y;
-          //                vga_y <= centre_y - offset_x;
-          //           end
-          //      endcase
-          //      vga_plot <= 1'b1;
-          //      octant <= octant + 3'd1;
-          // end else begin
-          //      octant <= 3'd0;
-          //      offset_y <= offset_y + 8'd1;
-
-          //      if (crit <= 0) begin
-          //           // crit = crit + 2*y_new + 1
-          //           // crit = crit + 2*(y_old + 1) + 1 = crit + 2*y_old + 3
-          //           crit <= crit + (offset_y << 1) + 12'sd3;
-          //      end else begin
-          //           // crit = crit + 2*(y_new - x_new) + 1
-          //           // crit = crit + 2*((y_old + 1) - (x_old - 1)) + 1 = crit + 2*(y_old - x_old) + 5
-          //           offset_x <= offset_x - 8'd1;
-          //           crit <= crit + ((offset_y - offset_x) << 1) + 12'sd5;
-          //      end
-          // end
           if (octant < 4'd8) begin
             // Calculate signed coordinates (combinational logic)
             s_vga_x <= 'x;  // Default to don't care
