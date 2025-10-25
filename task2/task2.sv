@@ -57,7 +57,7 @@ module task2 (
   );
 
   //Outputs
-  assign start = KEY[0];
+  assign start = ~KEY[0];
   assign HEX0 = done ? 7'b0110000 : 7'b1111110;
   assign VGA_X = x;
   assign VGA_Y = y;
