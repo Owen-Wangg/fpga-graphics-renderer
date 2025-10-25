@@ -91,7 +91,7 @@ module tb_rtl_task2 ();
       end
 
       // Assert boundaries
-      assert (VGA_X <= 159 && VGA_Y <= 119)
+      assert (VGA_X <= 32'd159 && VGA_Y <= 32'd119)
       else $error("Out-of-bound pixel: X=%0d Y=%0d", VGA_X, VGA_Y);
     end
   end
