@@ -19,6 +19,7 @@ module circle (
     IDLE = 3'b000,
     DRAWING = 3'b001,
     DONE_STATE = 3'b010
+    FILLSCREEN = 3'b011;
   } state_t;
 
   state_t p_state, n_state;
@@ -45,6 +46,10 @@ module circle (
       IDLE: begin
         if (start) n_state = DRAWING;
         else n_state = IDLE;
+      end
+
+      FILLSCREEN: begin
+          
       end
 
       DRAWING: begin

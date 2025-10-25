@@ -59,6 +59,18 @@ module task3 (
       .*
   );
 
+fillscreen fill_u0 (
+    .clk(CLOCK_50),
+    .rst_n(KEY[3]),
+    .colour(3'b000),    //black
+    .start(start),
+    .done(done),
+    .vga_x(x),
+    .vga_y(y),
+    .vga_colour(colour),
+    .vga_plot(plot)
+  );
+
   // outputs
   assign start = ~KEY[0];
   assign HEX0 = done ? 7'b0110000 : 7'b1111110;
