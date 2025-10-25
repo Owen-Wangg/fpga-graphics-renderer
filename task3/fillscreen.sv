@@ -39,7 +39,7 @@ module fillscreen (
       end
 
       DRAWING: begin
-        if (x_counter == 8'd1 && y_counter == 7'd119) n_state = DONE_STATE;
+        if (x_counter == 8'd159 && y_counter == 7'd119) n_state = DONE_STATE;
         else n_state = DRAWING;
       end
 
