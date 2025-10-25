@@ -108,6 +108,13 @@ module tb_rtl_task3 ();
     if (VGA_PLOT) begin
       total_pixels++;
 
+      assert (VGA_COLOUR === DUT.colour) pass_pixels++;
+      else begin
+        fail_pixels++;
+        $error("Colour mismatch at X=%0d Y=%0d: got %0d expected %0d", VGA_X, VGA_Y, VGA_COLOUR,
+               VGA_X[2:0]);
+      end
+
       // Assert boundaries
       assert (VGA_X <= 8'd159 && VGA_Y <= 7'd119)
       else $error("Out-of-bound pixel: X=%0d Y=%0d", VGA_X, VGA_Y);
