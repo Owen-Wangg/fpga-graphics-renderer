@@ -39,7 +39,7 @@ module fillscreen (
       end
 
       DRAWING: begin
-        if (x_counter == 8'd15 && y_counter == 7'd11) n_state = DONE_STATE;
+        if (x_counter == 8'd159 && y_counter == 7'd119) n_state = DONE_STATE;
         else n_state = DRAWING;
       end
 
@@ -53,27 +53,12 @@ module fillscreen (
 
   // Always block for counters and outputs
   always_ff @(posedge clk) begin
-    if (!rst_n) begin
+    if (!rst_n || start) begin
       x_counter <= 8'd0;
       y_counter <= 7'd0;
-      done <= 1'b0;
-      vga_plot <= 0;
     end else begin
       unique case (p_state)
-        IDLE: begin
-          done <= 1'b0;
-          vga_plot <= 0;
-          vga_x <= {8{1'bx}};
-          vga_y <= {8{1'bx}};
-          vga_colour <= {8{1'bx}};
-        end
-
         DRAWING: begin
-          //set output
-          vga_plot <= 1;
-          vga_x <= x_counter;
-          vga_y <= y_counter;
-          vga_colour <= colour;
 
           // Increment counters
           if (y_counter == 7'd119) begin
@@ -88,12 +73,36 @@ module fillscreen (
           end
         end
 
-        DONE_STATE: begin
-          done <= 1'b1;
-          vga_plot <= 0;
-        end
+        default: ;
+
       endcase
     end
+  end
+
+  always_comb begin
+    done = 0;
+    vga_plot = 0;
+    vga_x = 0;
+    vga_y = 0;
+    vga_colour = colour;
+    unique case (p_state)
+      IDLE: begin
+      end
+
+      DRAWING: begin
+        //set output
+        vga_plot = 1;
+        vga_x = x_counter;
+        vga_y = y_counter;
+        vga_colour = colour;
+      end
+
+      DONE_STATE: begin
+        done = 1;
+        vga_plot = 0;
+      end
+    endcase
+
   end
 
 endmodule

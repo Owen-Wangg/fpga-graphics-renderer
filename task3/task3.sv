@@ -22,26 +22,51 @@ module task3 (
 );
 
   // instantiate and connect the VGA adapter and your module
-  logic start, done, plot;
-  logic [2:0] colour;
+  logic [2:0] colour, colour_in;
+  logic start, plot;
   logic [9:0] VGA_R_10, VGA_G_10, VGA_B_10;
   logic VGA_BLANK, VGA_SYNC;
   logic [7:0] x;
   logic [6:0] y;
 
+  //fillscreen logics
+  logic done_fill, plot_fill;
+  logic [2:0] colour_fill;
+  logic [7:0] x_fill;
+  logic [6:0] y_fill;
+
+
+  //circle logics
+  logic done;
+  logic [2:0] colour_circle;
+  logic [7:0] x_circle;
+  logic [6:0] y_circle;
+
   circle circle_u0 (
       .clk(CLOCK_50),
       .rst_n(KEY[3]),
-      .colour(3'b010),  //green
+      .colour(colour_in),
       .centre_x(8'd80),
       .centre_y(7'd60),
       .radius(8'd40),
       .start(start),
       .done(done),
-      .vga_x(x),
-      .vga_y(y),
-      .vga_colour(colour),
-      .vga_plot(plot)
+      .vga_x(x_circle),
+      .vga_y(y_circle),
+      .vga_colour(colour_circle),
+      .vga_plot(plot_circle)
+  );
+
+  fillscreen fill_u0 (
+      .clk(CLOCK_50),
+      .rst_n(KEY[3]),
+      .colour(3'b000),  //black
+      .start(),
+      .done(done_fill),
+      .vga_x(x_fill),
+      .vga_y(y_fill),
+      .vga_colour(colour_fill),
+      .vga_plot(plot_fill)
   );
 
   vga_adapter #(
@@ -59,21 +84,23 @@ module task3 (
       .*
   );
 
-fillscreen fill_u0 (
-    .clk(CLOCK_50),
-    .rst_n(KEY[3]),
-    .colour(3'b000),    //black
-    .start(start),
-    .done(done),
-    .vga_x(x),
-    .vga_y(y),
-    .vga_colour(colour),
-    .vga_plot(plot)
-  );
+  always_comb begin
+    if (!done_fill) begin
+      x = x_fill;
+      y = y_fill;
+      colour = colour_fill;
+      plot = plot_fill;
+    end else begin
+      x = x_circle;
+      y = y_circle;
+      colour = colour_circle;
+      plot = plot_circle;
+    end
+  end
 
   // outputs
-  assign start = ~KEY[0];
-  assign HEX0 = done ? 7'b0110000 : 7'b1111110;
+  assign start = (~KEY[0] & done) ^ (done_fill);
+  assign LEDR[0] = done ? 1 : 0;
   assign VGA_R = VGA_R_10[9:2];
   assign VGA_G = VGA_G_10[9:2];
   assign VGA_B = VGA_B_10[9:2];

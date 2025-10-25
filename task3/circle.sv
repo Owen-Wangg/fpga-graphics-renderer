@@ -18,8 +18,8 @@ module circle (
   typedef enum logic [2:0] {
     IDLE = 3'b000,
     DRAWING = 3'b001,
-    DONE_STATE = 3'b010
-    FILLSCREEN = 3'b011;
+    DONE_STATE = 3'b010,
+    FILLSCREEN = 3'b011
   } state_t;
 
   state_t p_state, n_state;
@@ -31,8 +31,14 @@ module circle (
   logic signed [9:0] s_vga_x;  // Temporary signed X
   logic signed [8:0] s_vga_y;  // Temporary signed Y
 
+  logic start_d, draw;  //logic for rising edge of start
+
   // State transitions
   always_ff @(posedge clk) begin
+    start_d <= start;
+    if (!start_d && start) draw <= 1;
+    else draw <= 0;
+
     if (!rst_n) begin
       p_state <= IDLE;
     end else begin
@@ -44,12 +50,8 @@ module circle (
   always_comb begin
     unique case (p_state)
       IDLE: begin
-        if (start) n_state = DRAWING;
+        if (draw) n_state = DRAWING;
         else n_state = IDLE;
-      end
-
-      FILLSCREEN: begin
-          
       end
 
       DRAWING: begin
@@ -73,7 +75,7 @@ module circle (
       done <= 0;
       vga_x <= 8'd0;
       vga_y <= 7'd0;
-      vga_colour <= 3'd0;
+      vga_colour <= 3'b010;
       vga_plot <= 0;
       //regs
       offset_y <= 8'd0;
@@ -81,7 +83,7 @@ module circle (
       crit <= 12'd0;
       octant <= 4'd0;
     end else begin
-      vga_colour <= colour;
+      vga_colour <= 3'b010;
       done <= 0;
       vga_plot <= 0;
 
