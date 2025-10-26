@@ -94,6 +94,16 @@ module tb_rtl_task4 ();
     if (VGA_PLOT) begin
       total_pixels++;
 
+      if (!DUT.done_fill) begin
+        assert (VGA_COLOUR === 3'b000) pass_pixels++;
+        else begin
+          fail_pixels++;
+          $error(
+              "Colour mismatch at X=%0d Y=%0d during black screen initilization: got %0d expected %0d",
+              VGA_X, VGA_Y, VGA_COLOUR, VGA_X[2:0]);
+        end
+      end
+
       assert (VGA_COLOUR === DUT.colour) pass_pixels++;
       else begin
         fail_pixels++;
