@@ -12,8 +12,8 @@ module reuleaux (
     output logic [2:0] vga_colour,
     output logic vga_plot
 );
-  // draw the Reuleaux triangle
 
+  //State def, using separate states for each arc segment
   typedef enum logic [2:0] {
     IDLE    = 3'd0,
     DRAW_C0 = 3'd1,
@@ -22,7 +22,7 @@ module reuleaux (
     DONE_STATE = 3'd4
   } state_t;
 
-  state_t p_state, n_state, l_state;
+  state_t p_state, n_state;
   logic start_d, draw;  //logic for rising edge of start
   //Circle regs
   logic [7:0] offset_x, offset_y;
@@ -50,8 +50,8 @@ module reuleaux (
   logic [7:0] half;
   logic signed [20:0] tmp1, tmp2;
   assign half = diameter >> 1;
-  assign tmp1 = $signed({5'd0, diameter}) * M_SQ3_DIV6;  // up to ~ (255*1183) fits in 20bits
-  assign tmp2 = $signed({5'd0, diameter}) * M_SQ3_DIV3;
+  assign tmp1 = $signed({1'b0, diameter}) * M_SQ3_DIV6;  // up to ~ (255*1183) fits in 20bits
+  assign tmp2 = $signed({1'b0, diameter}) * M_SQ3_DIV3;
   assign c_x1 = $signed({1'b0, centre_x}) + half;
   assign c_y1 = $signed({1'b0, centre_y}) + (tmp1 >>> QSH);
   assign c_x2 = $signed({1'b0, centre_x}) - half;
@@ -68,10 +68,8 @@ module reuleaux (
 
     if (!rst_n) begin
       p_state <= IDLE;
-      l_state <= IDLE;
     end else begin
       p_state <= n_state;
-      l_state <= p_state;
     end
   end
 
@@ -120,25 +118,20 @@ module reuleaux (
       IDLE: begin
       end
 
+      //plot only the points on the triangle
       DRAW_C0: begin
-        //right arc: only plot pixels right of triangle centre
         if (s_vga_x <= $signed({1'b0, centre_x}) && s_vga_y <= c_y1) vga_plot = 1;
-        // vga_plot = 1;
         cur_cx = c_x1;
         cur_cy = c_y1;
       end
       DRAW_C1: begin
-        //left arc: only plot pixels left of triangle centre
         if (s_vga_x >= $signed({1'b0, centre_x}) && s_vga_y <= c_y2) vga_plot = 1;
-        // vga_plot = 1;
         cur_cx = c_x2;
         cur_cy = c_y2;
       end
       DRAW_C2: begin
-        //top arc: only plot pixels above triangle centre
         if (s_vga_y >= $signed({1'b0, centre_y}) && s_vga_x >= c_x2 && s_vga_x <= c_x1)
           vga_plot = 1;
-        // vga_plot = 1;
         cur_cx = c_x3;
         cur_cy = c_y3;
       end
@@ -160,7 +153,7 @@ module reuleaux (
 
   end
 
-  //iterative logic for arcs
+  //iterative logic for arcs, same logic from circle module
   always_ff @(posedge clk) begin
     if (!rst_n) begin
       offset_y <= 8'd0;
@@ -240,10 +233,9 @@ module reuleaux (
       endcase
 
       //reinit offset coords for each circle
-      if ((p_state != l_state) && (p_state == DRAW_C0 || p_state == DRAW_C1 || p_state == DRAW_C2)) begin
-        // just entered a DRAW_Cx state -> init midpoint circle variables
+      if ((p_state != n_state) && (p_state == DRAW_C0 || p_state == DRAW_C1 || p_state == DRAW_C2)) begin
         offset_y <= 8'd0;
-        offset_x <= radius_reg;  // now set by draw handler
+        offset_x <= radius_reg;
         crit <= 13'sd1 - $signed({5'd0, radius_reg});
         octant <= 4'd0;
       end
