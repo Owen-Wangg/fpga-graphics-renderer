@@ -17,7 +17,7 @@ module circle (
   typedef enum logic [2:0] {
     IDLE = 3'b000,
     DRAWING = 3'b001,
-    DONE_STATE = 3'b010,
+    DONE_STATE = 3'b010
   } state_t;
 
   state_t p_state, n_state;

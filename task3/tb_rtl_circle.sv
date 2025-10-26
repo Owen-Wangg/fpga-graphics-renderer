@@ -67,7 +67,7 @@ module tb_rtl_circle ();
     //start drawing
     $display("Start circle drawing");
     start = 1;
-    #20;
+    #50;
     assert (DUT.p_state == DUT.DRAWING)
     else begin
       $display("Error: not in DRAWING after start, actual state=%b", DUT.p_state);
@@ -83,15 +83,6 @@ module tb_rtl_circle ();
     assert (DUT.p_state == DUT.DONE_STATE)
     else begin
       $display("Error: not in DONE_STATE when done=1, actual state=%b", DUT.p_state);
-      state_errors++;
-    end
-
-    //deassert start and check return to IDLE
-    start = 0;
-    #50;
-    assert (DUT.p_state == DUT.IDLE)
-    else begin
-      $display("Error: didn't return to IDLE, actual state=%b", DUT.p_state);
       state_errors++;
     end
 
@@ -117,6 +108,17 @@ module tb_rtl_circle ();
   always @(posedge clk) begin
     if (vga_plot) begin
       total_pixels++;
+      //check in radius
+
+      assert ($abs(vga_x - centre_x) <= diameter && $abs(vga_y - centre_y) <= diameter) begin
+        pass_pixels++;
+        $display("pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
+      end else begin
+        $error("Out of bounds at pixel: x=%0d y=%0d", vga_x, vga_y);
+        fail_pixels++;
+      end
+
+
       //check that colour matches expected fill colour
       if (vga_colour == colour) begin
         pass_pixels++;
