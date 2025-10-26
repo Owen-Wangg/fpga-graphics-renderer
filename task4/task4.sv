@@ -42,6 +42,8 @@ module task4 (
   logic [7:0] x_reuleaux;
   logic [6:0] y_reuleaux;
   logic [7:0] diameter = 8'd80;
+  logic [7:0] centre_x = 8'd80;
+  logic [6:0] centre_y = 7'd60;
 
   reuleaux reuleaux_u0 (
       .clk(CLOCK_50),

@@ -75,7 +75,10 @@ module tb_rtl_task4 ();
     //Wait until done asserted
     wait (DUT.done);
     $display("Done asserted at time %0t", $time);
-    //Try with diff color
+    //Try with diff color and size and position
+    // DUT.diameter = 8'd40;
+    // DUT.centre_x = 8'd50;
+    // DUT.centre_y = 7'd30;
     SW[2:0] = 3'b101;
     #20;
     KEY[0] = 0;
