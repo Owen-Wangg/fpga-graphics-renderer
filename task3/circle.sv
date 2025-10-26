@@ -14,12 +14,10 @@ module circle (
 );
   // draw the circle
 
-  // fill the screen
   typedef enum logic [2:0] {
     IDLE = 3'b000,
     DRAWING = 3'b001,
     DONE_STATE = 3'b010,
-    FILLSCREEN = 3'b011
   } state_t;
 
   state_t p_state, n_state;
