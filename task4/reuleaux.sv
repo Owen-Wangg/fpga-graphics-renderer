@@ -120,48 +120,43 @@ module reuleaux (
       IDLE: begin
       end
 
-      DRAW_C0, DRAW_C1, DRAW_C2: begin
-        if ((s_vga_x >= 0) && (s_vga_x <= 159) && (s_vga_y >= 0) && (s_vga_y <= 119)) begin
-          case (p_state)
-            DRAW_C0: begin
-              //right arc: only plot pixels right of triangle centre
-              // if (s_vga_x >= $signed({1'b0, centre_x})) vga_plot = 1;
-              vga_plot = 1;
-              cur_cx   = c_x1;
-              cur_cy   = c_y1;
-            end
-            DRAW_C1: begin
-              //left arc: only plot pixels left of triangle centre
-              // if (s_vga_x <= $signed({1'b0, centre_x})) vga_plot = 1;
-              vga_plot = 1;
-              cur_cx   = c_x2;
-              cur_cy   = c_y2;
-            end
-            DRAW_C2: begin
-              //top arc: only plot pixels above triangle centre
-              // if (s_vga_y <= $signed({1'b0, centre_y})) vga_plot = 1;
-              vga_plot = 1;
-              cur_cx   = c_x3;
-              cur_cy   = c_y3;
-            end
-            default: begin
-              vga_plot = 1'b0;
-              cur_cx   = c_x1;
-              cur_cy   = c_y1;
-            end
-          endcase
-
-          vga_x = s_vga_x[7:0];
-          vga_y = s_vga_y[6:0];
-        end
+      DRAW_C0: begin
+        //right arc: only plot pixels right of triangle centre
+        // if (s_vga_x >= $signed({1'b0, centre_x})) vga_plot = 1;
+        vga_plot = 1;
+        cur_cx   = c_x1;
+        cur_cy   = c_y1;
+      end
+      DRAW_C1: begin
+        //left arc: only plot pixels left of triangle centre
+        // if (s_vga_x <= $signed({1'b0, centre_x})) vga_plot = 1;
+        vga_plot = 1;
+        cur_cx   = c_x2;
+        cur_cy   = c_y2;
+      end
+      DRAW_C2: begin
+        //top arc: only plot pixels above triangle centre
+        // if (s_vga_y <= $signed({1'b0, centre_y})) vga_plot = 1;
+        vga_plot = 1;
+        cur_cx   = c_x3;
+        cur_cy   = c_y3;
+      end
+      default: begin
+        cur_cx = c_x1;
+        cur_cy = c_y1;
       end
 
       DONE_STATE: begin
         done = 1'b1;
       end
 
-      default: ;
     endcase
+
+    if ((s_vga_x >= 0) && (s_vga_x <= 159) && (s_vga_y >= 0) && (s_vga_y <= 119)) begin
+      vga_x = s_vga_x[7:0];
+      vga_y = s_vga_y[6:0];
+    end else vga_plot = 0;
+
   end
 
   //iterative logic for arcs
