@@ -41,6 +41,7 @@ module task4 (
   logic [2:0] colour_reuleaux;
   logic [7:0] x_reuleaux;
   logic [6:0] y_reuleaux;
+  logic [7:0] diameter = 8'd80;
 
   reuleaux reuleaux_u0 (
       .clk(CLOCK_50),
@@ -48,7 +49,7 @@ module task4 (
       .colour(colour_in),
       .centre_x(8'd80),
       .centre_y(7'd60),
-      .diameter(8'd80),
+      .diameter(diameter),
       .start(start),
       .done(done),
       .vga_x(x_reuleaux),
@@ -102,6 +103,12 @@ module task4 (
     if (~reset) colour_in <= 3'b010;  // default color on reset
     else if (done) colour_in <= SW[2:0];  //otherwise use SW
   end
+
+  // always_ff @(negedge KEY[2] or negedge KEY[1] or negedge reset) begin
+  //   if (~reset) diameter <= 8'd80;  // default color on reset
+  //   else if (~KEY[2]) diameter <= diameter - 2;
+  //   else if (~KEY[1]) diameter <= diameter + 2;
+  // end
 
   // outputs
   assign reset = KEY[3];
