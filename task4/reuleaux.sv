@@ -47,9 +47,9 @@ module reuleaux (
   localparam int QSH = 12;
 
   //define circle centers
-  logic [8:0] half;
+  logic [7:0] half;
   logic signed [20:0] tmp1, tmp2;
-  assign half = $signed({1'b0, diameter}) >>> 1;
+  assign half = diameter >> 1;
   assign tmp1 = $signed({5'd0, diameter}) * M_SQ3_DIV6;  // up to ~ (255*1183) fits in 20bits
   assign tmp2 = $signed({5'd0, diameter}) * M_SQ3_DIV3;
   assign c_x1 = $signed({1'b0, centre_x}) + half;
