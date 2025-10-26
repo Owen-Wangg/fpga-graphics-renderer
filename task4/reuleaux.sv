@@ -38,7 +38,6 @@ module reuleaux (
   logic signed [8:0] c_x1, c_y1;  // right
   logic signed [8:0] c_x2, c_y2;  // left
   logic signed [8:0] c_x3, c_y3;  // top
-  logic [1:0] centre_idx;  //centre index
 
   //Q12 precision values for floating point constants
   //Actual value is the integer/2^12.
@@ -162,12 +161,10 @@ module reuleaux (
       offset_x <= 8'd0;
       crit <= 12'd0;
       octant <= 4'd0;
-      centre_idx <= 2'd0;
     end else begin
       unique case (p_state)
         IDLE: begin
           octant <= 4'd0;
-          centre_idx <= 2'd0;
           if (draw) begin
             offset_y <= 8'd0;
             offset_x <= radius_circle;
