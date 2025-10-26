@@ -106,14 +106,6 @@ module circle (
       octant <= 4'd0;
     end else begin
       unique case (p_state)
-        IDLE: begin
-          octant <= 3'd0;
-          if (draw) begin
-            offset_y <= 8'd0;
-            offset_x <= radius;
-            crit <= 12'sd1 - $signed({4'd0, radius});
-          end
-        end
 
         DRAWING: begin
           if (octant < 4'd8) begin
@@ -169,7 +161,21 @@ module circle (
           end
         end
 
+        DONE_STATE: begin
+          offset_y <= 8'd0;
+          offset_y <= 8'd0;
+          offset_x <= radius;
+          crit <= 12'sd1 - $signed({4'd0, radius});
+        end
+
+
         default: begin
+          octant <= 3'd0;
+          if (draw) begin
+            offset_y <= 8'd0;
+            offset_x <= radius;
+            crit <= 12'sd1 - $signed({4'd0, radius});
+          end
         end
       endcase
     end
