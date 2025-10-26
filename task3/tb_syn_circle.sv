@@ -1,5 +1,116 @@
-module tb_syn_circle();
+module tb_syn_circle ();
 
 // Your testbench goes here. Our toplevel will give up after 1,000,000 ticks.
 
-endmodule: tb_syn_circle
+  logic clk;
+  logic rst_n;
+  logic [2:0] colour;
+  logic [7:0] centre_x;
+  logic [6:0] centre_y;
+  logic [7:0] radius;
+  logic start;
+  logic done;
+  logic [7:0] vga_x;
+  logic [6:0] vga_y;
+  logic [2:0] vga_colour;
+  logic vga_plot;
+
+  //scoreboard counters
+  int total_pixels = 0;
+  int pass_pixels = 0;
+  int fail_pixels = 0;
+  int state_errors = 0;
+
+  //instantiate DUT
+  circle DUT (
+    .clk(clk),
+    .rst_n(rst_n),
+    .colour(colour),
+    .centre_x(centre_x),
+    .centre_y(centre_y),
+    .radius(radius),
+    .start(start),
+    .done(done),
+    .vga_x(vga_x),
+    .vga_y(vga_y),
+    .vga_colour(vga_colour),
+    .vga_plot(vga_plot)
+  );
+
+  //clock generation
+  initial begin
+    clk = 0;
+    forever #10 clk = ~clk;
+  end
+
+  //main test sequence
+  initial begin
+    //initialize
+    start = 0;
+    colour = 3'b010;  //green
+    centre_x = 8'd80;
+    centre_y = 7'd60;
+    radius = 8'd40;
+    rst_n = 0;
+
+    #10;
+    rst_n = 1;
+    #10;
+    $display("Reset asserted");
+
+    //start drawing
+    $display("Start circle drawing");
+    start = 1;
+    #50;
+
+    //wait for done
+    #384000
+    $display("Done asserted.");
+
+    //summary
+    $display("\n======================");
+    $display("     TEST SUMMARY     ");
+    $display("======================");
+    $display("Total Pixels Tested: %0d", total_pixels);
+    $display("Passes:              %0d", pass_pixels);
+    $display("Fails:               %0d", fail_pixels);
+    $display("======================\n");
+
+    if (fail_pixels == 0 && state_errors == 0)
+      $display("PASS");
+    else
+      $display("FAIL");
+
+    $stop;
+  end
+
+  //pixel verification monitor
+  always @(posedge clk) begin
+    if (vga_plot) begin
+      total_pixels++;
+
+      //check in radius
+      assert (
+          ((vga_x - centre_x)*(vga_x - centre_x) + 
+          (vga_y - centre_y)*(vga_y - centre_y)) <= ((radius + 1) * (radius + 1))
+      ) begin
+        //check that colour matches expected fill colour
+        if (vga_colour == colour) begin
+          pass_pixels++;
+          $display("pixel (%0d): x=%0d y=%0d colour=%b", total_pixels, vga_x, vga_y, vga_colour);
+        end else begin
+          $error("colour mismatch at pixel: x=%0d y=%0d colour=%b expected=%b",
+            vga_x, vga_y, vga_colour, colour);
+            fail_pixels++;
+        end
+      end else begin
+        $error("Out of bounds at pixel: x=%0d y=%0d", vga_x, vga_y);
+        fail_pixels++;
+      end
+
+
+      
+    end
+  end
+
+endmodule : tb_syn_circle
