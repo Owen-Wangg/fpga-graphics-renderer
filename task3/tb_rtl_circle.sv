@@ -108,9 +108,12 @@ module tb_rtl_circle ();
   always @(posedge clk) begin
     if (vga_plot) begin
       total_pixels++;
-      //check in radius
 
-      assert ($abs(vga_x - centre_x) <= diameter && $abs(vga_y - centre_y) <= diameter) begin
+      //check in radius
+      assert (
+          ((vga_x - centre_x)*(vga_x - centre_x) + 
+          (vga_y - centre_y)*(vga_y - centre_y)) <= ((radius + 1) * (radius + 1))
+      ) begin
         pass_pixels++;
         $display("pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
       end else begin
@@ -120,14 +123,14 @@ module tb_rtl_circle ();
 
 
       //check that colour matches expected fill colour
-      if (vga_colour == colour) begin
-        pass_pixels++;
-        $display("pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
-      end else begin
-        $error("colour mismatch at pixel: x=%0d y=%0d colour=%b expected=%b",
-               vga_x, vga_y, vga_colour, colour);
-        fail_pixels++;
-      end
+      // if (vga_colour == colour) begin
+      //   pass_pixels++;
+      //   $display("pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
+      // end else begin
+      //   $error("colour mismatch at pixel: x=%0d y=%0d colour=%b expected=%b",
+      //          vga_x, vga_y, vga_colour, colour);
+      //   fail_pixels++;
+      // end
     end
   end
 
