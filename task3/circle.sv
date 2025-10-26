@@ -27,7 +27,15 @@ module circle (
   logic [3:0] octant;
 
   logic signed [9:0] s_vga_x;  // Temporary signed X
-  logic signed [8:0] s_vga_y;  // Temporary signed Y
+  logic signed [9:0] s_vga_y;  // Temporary signed Y
+
+  // Zero-extend before the signed maths: $signed() on the raw inputs would read
+  // centre_x >= 128, centre_y >= 64 or an offset >= 128 as negative.
+  logic signed [9:0] cx, cy, ox, oy;
+  assign cx = {2'b00, centre_x};
+  assign cy = {3'b000, centre_y};
+  assign ox = {2'b00, offset_x};
+  assign oy = {2'b00, offset_y};
 
   logic start_d, draw;  //logic for rising edge of start
 
@@ -114,36 +122,36 @@ module circle (
             s_vga_y <= 'x;
             unique case (octant)
               3'd0: begin  // +x, +y
-                s_vga_x <= $signed(centre_x) + $signed(offset_x);
-                s_vga_y <= $signed(centre_y) + $signed(offset_y);
+                s_vga_x <= cx + ox;
+                s_vga_y <= cy + oy;
               end
               3'd1: begin  // +y, +x
-                s_vga_x <= $signed(centre_x) + $signed(offset_y);
-                s_vga_y <= $signed(centre_y) + $signed(offset_x);
+                s_vga_x <= cx + oy;
+                s_vga_y <= cy + ox;
               end
               3'd2: begin  // -x, +y
-                s_vga_x <= $signed(centre_x) - $signed(offset_x);
-                s_vga_y <= $signed(centre_y) + $signed(offset_y);
+                s_vga_x <= cx - ox;
+                s_vga_y <= cy + oy;
               end
               3'd3: begin  // -y, +x
-                s_vga_x <= $signed(centre_x) - $signed(offset_y);
-                s_vga_y <= $signed(centre_y) + $signed(offset_x);
+                s_vga_x <= cx - oy;
+                s_vga_y <= cy + ox;
               end
               3'd4: begin  // -x, -y
-                s_vga_x <= $signed(centre_x) - $signed(offset_x);
-                s_vga_y <= $signed(centre_y) - $signed(offset_y);
+                s_vga_x <= cx - ox;
+                s_vga_y <= cy - oy;
               end
               3'd5: begin  // -y, -x
-                s_vga_x <= $signed(centre_x) - $signed(offset_y);
-                s_vga_y <= $signed(centre_y) - $signed(offset_x);
+                s_vga_x <= cx - oy;
+                s_vga_y <= cy - ox;
               end
               3'd6: begin  // +x, -y
-                s_vga_x <= $signed(centre_x) + $signed(offset_x);
-                s_vga_y <= $signed(centre_y) - $signed(offset_y);
+                s_vga_x <= cx + ox;
+                s_vga_y <= cy - oy;
               end
               3'd7: begin  // +y, -x
-                s_vga_x <= $signed(centre_x) + $signed(offset_y);
-                s_vga_y <= $signed(centre_y) - $signed(offset_x);
+                s_vga_x <= cx + oy;
+                s_vga_y <= cy - ox;
               end
             endcase
             octant <= octant + 3'd1;
@@ -166,11 +174,13 @@ module circle (
           offset_y <= 8'd0;
           offset_x <= radius;
           crit <= 12'sd1 - $signed({4'd0, radius});
+          s_vga_x <= -10'sd1;  // off screen, so the first drawing cycle plots nothing
         end
 
 
         default: begin
           octant <= 3'd0;
+          s_vga_x <= -10'sd1;  // off screen, so the first drawing cycle plots nothing
           if (draw) begin
             offset_y <= 8'd0;
             offset_x <= radius;
