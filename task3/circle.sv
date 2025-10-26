@@ -90,7 +90,8 @@ module circle (
       DONE_STATE: begin
         done = 1;
       end
-      default: ;
+      default: begin
+      end
     endcase
     ;
   end
@@ -168,7 +169,8 @@ module circle (
           end
         end
 
-        default: ;
+        default: begin
+        end
       endcase
     end
   end

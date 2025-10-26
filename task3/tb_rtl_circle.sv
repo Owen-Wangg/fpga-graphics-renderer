@@ -50,7 +50,7 @@ module tb_rtl_circle ();
     colour = 3'b010;  //green
     centre_x = 8'd80;
     centre_y = 7'd60;
-    radius = 8'd20;
+    radius = 8'd40;
     rst_n = 0;
 
     #10;
@@ -114,23 +114,22 @@ module tb_rtl_circle ();
           ((vga_x - centre_x)*(vga_x - centre_x) + 
           (vga_y - centre_y)*(vga_y - centre_y)) <= ((radius + 1) * (radius + 1))
       ) begin
-        pass_pixels++;
-        $display("pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
+        //check that colour matches expected fill colour
+        if (vga_colour == colour) begin
+          pass_pixels++;
+          $display("pixel (%0d): x=%0d y=%0d colour=%b", total_pixels, vga_x, vga_y, vga_colour);
+        end else begin
+          $error("colour mismatch at pixel: x=%0d y=%0d colour=%b expected=%b",
+            vga_x, vga_y, vga_colour, colour);
+            fail_pixels++;
+        end
       end else begin
         $error("Out of bounds at pixel: x=%0d y=%0d", vga_x, vga_y);
         fail_pixels++;
       end
 
 
-      //check that colour matches expected fill colour
-      // if (vga_colour == colour) begin
-      //   pass_pixels++;
-      //   $display("pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
-      // end else begin
-      //   $error("colour mismatch at pixel: x=%0d y=%0d colour=%b expected=%b",
-      //          vga_x, vga_y, vga_colour, colour);
-      //   fail_pixels++;
-      // end
+      
     end
   end
 

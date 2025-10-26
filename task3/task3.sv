@@ -37,7 +37,7 @@ module task3 (
 
 
   //circle logics
-  logic done;
+  logic done, plot_circle;
   logic [2:0] colour_circle;
   logic [7:0] x_circle;
   logic [6:0] y_circle;
