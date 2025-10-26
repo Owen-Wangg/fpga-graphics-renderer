@@ -28,7 +28,7 @@ module reuleaux (
   logic [7:0] offset_x, offset_y;
   logic signed [11:0] crit;
   logic [3:0] octant;
-  logic [7:0] radius_reg;
+  logic [7:0] radius_circle;
   logic signed [8:0] cur_cx;
   logic signed [8:0] cur_cy;
   logic signed [9:0] s_vga_x;  // Temporary signed X
@@ -47,10 +47,11 @@ module reuleaux (
   localparam int QSH = 12;
 
   //define circle centers
+  // diameter has bus 8, so we choose temp so that (255*1183) fits in 20bits
   logic [7:0] half;
   logic signed [20:0] tmp1, tmp2;
   assign half = diameter >> 1;
-  assign tmp1 = $signed({1'b0, diameter}) * M_SQ3_DIV6;  // up to ~ (255*1183) fits in 20bits
+  assign tmp1 = $signed({1'b0, diameter}) * M_SQ3_DIV6;
   assign tmp2 = $signed({1'b0, diameter}) * M_SQ3_DIV3;
   assign c_x1 = $signed({1'b0, centre_x}) + half;
   assign c_y1 = $signed({1'b0, centre_y}) + (tmp1 >>> QSH);
@@ -58,7 +59,7 @@ module reuleaux (
   assign c_y2 = $signed({1'b0, centre_y}) + (tmp1 >>> QSH);
   assign c_x3 = $signed({1'b0, centre_x});
   assign c_y3 = $signed({1'b0, centre_y}) - (tmp2 >>> QSH);
-  assign radius_reg = diameter;
+  assign radius_circle = diameter;
 
   // State transitions
   always_ff @(posedge clk) begin
@@ -168,8 +169,8 @@ module reuleaux (
           centre_idx <= 2'd0;
           if (draw) begin
             offset_y <= 8'd0;
-            offset_x <= radius_reg;
-            crit <= 12'sd1 - $signed({4'd0, radius_reg});
+            offset_x <= radius_circle;
+            crit <= 12'sd1 - $signed({4'd0, radius_circle});
           end
         end
 
@@ -235,8 +236,8 @@ module reuleaux (
       //reinit offset coords for each circle
       if ((p_state != n_state) && (p_state == DRAW_C0 || p_state == DRAW_C1 || p_state == DRAW_C2)) begin
         offset_y <= 8'd0;
-        offset_x <= radius_reg;
-        crit <= 13'sd1 - $signed({5'd0, radius_reg});
+        offset_x <= radius_circle;
+        crit <= 13'sd1 - $signed({5'd0, radius_circle});
         octant <= 4'd0;
       end
     end

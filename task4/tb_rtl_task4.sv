@@ -57,33 +57,19 @@ module tb_rtl_task4 ();
     KEY[3] = 0;
     #50;
     KEY[3] = 1;
-
     $display("Reset complete at time %0t", $time);
 
-    // Start drawing
-    #20;
-    KEY[0] = 0;
-    #20;
-    KEY[0] = 1;
-    $display("Start asserted at time %0t", $time);
-
-    #100;
-    KEY[0] = 0;
-    #20;
-    KEY[0] = 1;
-    $display("Start asserted at time %0t", $time);
-
-
-    // Wait until done asserted
+    //Wait until done asserted
     wait (DUT.done);
     $display("Done asserted at time %0t", $time);
+    //Try with diff color
     SW[2:0] = 3'b101;
     #20;
     KEY[0] = 0;
     #20;
     KEY[0] = 1;
+    #40;
     $display("Start asserted at time %0t", $time);
-
     $display("COLOUR = %b", VGA_COLOUR);
     wait (DUT.done);
 

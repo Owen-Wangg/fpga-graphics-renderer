@@ -98,9 +98,9 @@ module task4 (
     end
   end
 
-  always_ff @(posedge CLOCK_50 or posedge reset) begin
-    if (reset) colour_in <= 3'b010;  // default color on reset
-    else colour_in <= SW[2:0];  // update when switches change
+  always_ff @(negedge reset or posedge CLOCK_50) begin
+    if (~reset) colour_in <= 3'b010;  // default color on reset
+    else if (done) colour_in <= SW[2:0];  //otherwise use SW
   end
 
   // outputs
