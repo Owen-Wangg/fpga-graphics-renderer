@@ -5,8 +5,8 @@ module tb_rtl_reuleaux ();
   logic [2:0] colour, vga_colour;
   logic [7:0] vga_x;
   logic [6:0] vga_y;
-  logic [7:0] center_x;
-  logic [6:0] center_y;
+  logic [7:0] centre_x;
+  logic [6:0] centre_y;
   logic [7:0] diameter;
 
   logic signed [8:0] c_x1, c_y1;  // right
@@ -19,19 +19,19 @@ module tb_rtl_reuleaux ();
   localparam int M_SQ3_DIV3 = 12'd2366;
   localparam int QSH = 12;
 
-  //define circle centers
+  //define circle centres
   // diameter has bus 8, so we choose temp so that (255*1183) fits in 20bits
   logic [7:0] half;
   logic signed [20:0] tmp1, tmp2;
   assign half = diameter >> 1;
   assign tmp1 = $signed({1'b0, diameter}) * M_SQ3_DIV6;
   assign tmp2 = $signed({1'b0, diameter}) * M_SQ3_DIV3;
-  assign c_x1 = $signed({1'b0, center_x}) + half;
-  assign c_y1 = $signed({1'b0, center_y}) + (tmp1 >>> QSH);
-  assign c_x2 = $signed({1'b0, center_x}) - half;
-  assign c_y2 = $signed({1'b0, center_y}) + (tmp1 >>> QSH);
-  assign c_x3 = $signed({1'b0, center_x});
-  assign c_y3 = $signed({1'b0, center_y}) - (tmp2 >>> QSH);
+  assign c_x1 = $signed({1'b0, centre_x}) + half;
+  assign c_y1 = $signed({1'b0, centre_y}) + (tmp1 >>> QSH);
+  assign c_x2 = $signed({1'b0, centre_x}) - half;
+  assign c_y2 = $signed({1'b0, centre_y}) + (tmp1 >>> QSH);
+  assign c_x3 = $signed({1'b0, centre_x});
+  assign c_y3 = $signed({1'b0, centre_y}) - (tmp2 >>> QSH);
   assign radius_circle = diameter;
 
 
@@ -48,8 +48,8 @@ module tb_rtl_reuleaux ();
       .clk(clk),
       .rst_n(rst_n),
       .colour(colour),
-      .center_x(center_x),
-      .center_y(center_y),
+      .centre_x(centre_x),
+      .centre_y(centre_y),
       .diameter(diameter),
       .start(start),
       .done(done),
@@ -69,8 +69,8 @@ module tb_rtl_reuleaux ();
     //init
     start = 0;
     colour = 0;
-    center_x = 8'd80;
-    center_y = 7'd60;
+    centre_x = 8'd80;
+    centre_y = 7'd60;
     diameter = 8'd80;
 
     //reset
@@ -138,9 +138,9 @@ module tb_rtl_reuleaux ();
 
       //check in radius
       // assert ($abs(
-      //     vga_x - center_x
+      //     vga_x - centre_x
       // ) <= diameter && $abs(
-      //     vga_y - center_y
+      //     vga_y - centre_y
       // ) <= diameter) begin
       //   pass_pixels++;
       //   $display("pixel: x=%0d y=%0d colour=%b", vga_x, vga_y, vga_colour);
@@ -153,16 +153,16 @@ module tb_rtl_reuleaux ();
       unique case (DUT.p_state)
         //plot only the points on the triangle
         3'd1: begin
-          assert (vga_x <= $signed({1'b0, center_x}) && vga_y <= c_y1) pass_pixels++;
+          assert (vga_x <= $signed({1'b0, centre_x}) && vga_y <= c_y1) pass_pixels++;
           else fail_pixels++;
         end
         3'd2: begin
-          assert (vga_x >= $signed({1'b0, center_x}) && vga_y <= c_y2) pass_pixels++;
+          assert (vga_x >= $signed({1'b0, centre_x}) && vga_y <= c_y2) pass_pixels++;
           else fail_pixels++;
         end
         3'd3: begin
           assert (vga_y >= $signed(
-              {1'b0, center_y}
+              {1'b0, centre_y}
           ) && vga_x >= c_x2 && vga_x <= c_x1)
             pass_pixels++;
           else fail_pixels++;

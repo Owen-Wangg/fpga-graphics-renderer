@@ -2,8 +2,8 @@ module reuleaux (
     input logic clk,
     input logic rst_n,
     input logic [2:0] colour,
-    input logic [7:0] center_x,
-    input logic [6:0] center_y,
+    input logic [7:0] centre_x,
+    input logic [6:0] centre_y,
     input logic [7:0] diameter,
     input logic start,
     output logic done,
@@ -34,11 +34,11 @@ module reuleaux (
   logic signed [9:0] s_vga_x;  // Temporary signed X
   logic signed [8:0] s_vga_y;  // Temporary signed Y
 
-  //Vertices centers
+  //Vertices centres
   logic signed [8:0] c_x1, c_y1;  // right
   logic signed [8:0] c_x2, c_y2;  // left
   logic signed [8:0] c_x3, c_y3;  // top
-  logic [1:0] center_idx;  //center index
+  logic [1:0] centre_idx;  //centre index
 
   //Q12 precision values for floating point constants
   //Actual value is the integer/2^12.
@@ -46,19 +46,19 @@ module reuleaux (
   localparam int M_SQ3_DIV3 = 12'd2366;
   localparam int QSH = 12;
 
-  //define circle centers
+  //define circle centres
   // diameter has bus 8, so we choose temp so that (255*1183) fits in 20bits
   logic [7:0] half;
   logic signed [20:0] tmp1, tmp2;
   assign half = diameter >> 1;
   assign tmp1 = $signed({1'b0, diameter}) * M_SQ3_DIV6;
   assign tmp2 = $signed({1'b0, diameter}) * M_SQ3_DIV3;
-  assign c_x1 = $signed({1'b0, center_x}) + half;
-  assign c_y1 = $signed({1'b0, center_y}) + (tmp1 >>> QSH);
-  assign c_x2 = $signed({1'b0, center_x}) - half;
-  assign c_y2 = $signed({1'b0, center_y}) + (tmp1 >>> QSH);
-  assign c_x3 = $signed({1'b0, center_x});
-  assign c_y3 = $signed({1'b0, center_y}) - (tmp2 >>> QSH);
+  assign c_x1 = $signed({1'b0, centre_x}) + half;
+  assign c_y1 = $signed({1'b0, centre_y}) + (tmp1 >>> QSH);
+  assign c_x2 = $signed({1'b0, centre_x}) - half;
+  assign c_y2 = $signed({1'b0, centre_y}) + (tmp1 >>> QSH);
+  assign c_x3 = $signed({1'b0, centre_x});
+  assign c_y3 = $signed({1'b0, centre_y}) - (tmp2 >>> QSH);
   assign radius_circle = diameter;
 
   // State transitions
@@ -121,17 +121,17 @@ module reuleaux (
 
       //plot only the points on the triangle
       DRAW_C0: begin
-        if (s_vga_x <= $signed({1'b0, center_x}) && s_vga_y <= c_y1) vga_plot = 1;
+        if (s_vga_x <= $signed({1'b0, centre_x}) && s_vga_y <= c_y1) vga_plot = 1;
         cur_cx = c_x1;
         cur_cy = c_y1;
       end
       DRAW_C1: begin
-        if (s_vga_x >= $signed({1'b0, center_x}) && s_vga_y <= c_y2) vga_plot = 1;
+        if (s_vga_x >= $signed({1'b0, centre_x}) && s_vga_y <= c_y2) vga_plot = 1;
         cur_cx = c_x2;
         cur_cy = c_y2;
       end
       DRAW_C2: begin
-        if (s_vga_y >= $signed({1'b0, center_y}) && s_vga_x >= c_x2 && s_vga_x <= c_x1)
+        if (s_vga_y >= $signed({1'b0, centre_y}) && s_vga_x >= c_x2 && s_vga_x <= c_x1)
           vga_plot = 1;
         cur_cx = c_x3;
         cur_cy = c_y3;
@@ -161,12 +161,12 @@ module reuleaux (
       offset_x <= 8'd0;
       crit <= 12'd0;
       octant <= 4'd0;
-      center_idx <= 2'd0;
+      centre_idx <= 2'd0;
     end else begin
       unique case (p_state)
         IDLE: begin
           octant <= 4'd0;
-          center_idx <= 2'd0;
+          centre_idx <= 2'd0;
           if (draw) begin
             offset_y <= 8'd0;
             offset_x <= radius_circle;
