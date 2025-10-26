@@ -122,24 +122,25 @@ module reuleaux (
 
       DRAW_C0: begin
         //right arc: only plot pixels right of triangle centre
-        // if (s_vga_x >= $signed({1'b0, centre_x})) vga_plot = 1;
-        vga_plot = 1;
-        cur_cx   = c_x1;
-        cur_cy   = c_y1;
+        if (s_vga_x <= $signed({1'b0, centre_x}) && s_vga_y <= c_y1) vga_plot = 1;
+        // vga_plot = 1;
+        cur_cx = c_x1;
+        cur_cy = c_y1;
       end
       DRAW_C1: begin
         //left arc: only plot pixels left of triangle centre
-        // if (s_vga_x <= $signed({1'b0, centre_x})) vga_plot = 1;
-        vga_plot = 1;
-        cur_cx   = c_x2;
-        cur_cy   = c_y2;
+        if (s_vga_x >= $signed({1'b0, centre_x}) && s_vga_y <= c_y2) vga_plot = 1;
+        // vga_plot = 1;
+        cur_cx = c_x2;
+        cur_cy = c_y2;
       end
       DRAW_C2: begin
         //top arc: only plot pixels above triangle centre
-        // if (s_vga_y <= $signed({1'b0, centre_y})) vga_plot = 1;
-        vga_plot = 1;
-        cur_cx   = c_x3;
-        cur_cy   = c_y3;
+        if (s_vga_y >= $signed({1'b0, centre_y}) && s_vga_x >= c_x2 && s_vga_x <= c_x1)
+          vga_plot = 1;
+        // vga_plot = 1;
+        cur_cx = c_x3;
+        cur_cy = c_y3;
       end
       default: begin
         cur_cx = c_x1;
