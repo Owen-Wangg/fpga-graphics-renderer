@@ -60,7 +60,7 @@ module circle (
       end
 
       DONE_STATE: begin
-        if (!start) n_state = IDLE;
+        if (draw) n_state = DRAWING;
         else n_state = DONE_STATE;
       end
 
@@ -109,7 +109,7 @@ module circle (
       unique case (p_state)
         IDLE: begin
           octant <= 3'd0;
-          if (start) begin
+          if (draw) begin
             offset_y <= 8'd0;
             offset_x <= radius;
             crit <= 12'sd1 - $signed({4'd0, radius});
