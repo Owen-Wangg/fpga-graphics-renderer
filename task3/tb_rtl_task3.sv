@@ -60,7 +60,7 @@ module tb_rtl_task3 ();
 
     $display("Reset complete at time %0t", $time);
 
-    // Start drawing
+    //check if start affects output when drawing
     #20;
     KEY[0] = 0;
     #20;
@@ -82,8 +82,8 @@ module tb_rtl_task3 ();
     KEY[0] = 0;
     #20;
     KEY[0] = 1;
+    #40;
     $display("Start asserted at time %0t", $time);
-
     $display("COLOUR = %b", VGA_COLOUR);
     wait (DUT.done);
 

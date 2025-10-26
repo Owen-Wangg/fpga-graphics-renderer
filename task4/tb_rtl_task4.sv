@@ -59,6 +59,19 @@ module tb_rtl_task4 ();
     KEY[3] = 1;
     $display("Reset complete at time %0t", $time);
 
+    //check if start affects output when drawing
+    #20;
+    KEY[0] = 0;
+    #20;
+    KEY[0] = 1;
+    $display("Start asserted at time %0t", $time);
+
+    #100;
+    KEY[0] = 0;
+    #20;
+    KEY[0] = 1;
+    $display("Start asserted at time %0t", $time);
+
     //Wait until done asserted
     wait (DUT.done);
     $display("Done asserted at time %0t", $time);
