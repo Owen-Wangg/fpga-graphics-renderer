@@ -114,6 +114,8 @@ module reuleaux (
     vga_colour = colour;
     vga_x = 8'd0;
     vga_y = 7'd0;
+    cur_cx = c_x1;
+    cur_cy = c_y1;
 
     unique case (p_state)
       IDLE: begin
@@ -136,13 +138,12 @@ module reuleaux (
         cur_cx = c_x3;
         cur_cy = c_y3;
       end
-      default: begin
-        cur_cx = c_x1;
-        cur_cy = c_y1;
-      end
 
       DONE_STATE: begin
         done = 1'b1;
+      end
+
+      default: begin
       end
 
     endcase
