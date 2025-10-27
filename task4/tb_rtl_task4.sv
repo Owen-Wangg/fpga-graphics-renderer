@@ -76,9 +76,9 @@ module tb_rtl_task4 ();
     wait (DUT.done);
     $display("Done asserted at time %0t", $time);
     //Try with diff color and size and position
-    // DUT.diameter = 8'd40;
-    // DUT.centre_x = 8'd50;
-    // DUT.centre_y = 7'd30;
+    DUT.diameter = 8'd30;
+    DUT.centre_x = 8'd100;
+    DUT.centre_y = 7'd80;
     SW[2:0] = 3'b101;
     #20;
     KEY[0] = 0;
@@ -118,14 +118,13 @@ module tb_rtl_task4 ();
               "Colour mismatch at X=%0d Y=%0d during black screen initilization: got %0d expected %0d",
               VGA_X, VGA_Y, VGA_COLOUR, VGA_X[2:0]);
         end
-      end
-
-      assert (VGA_COLOUR === DUT.colour) pass_pixels++;
-      else begin
-        fail_pixels++;
-        $error("Colour mismatch at X=%0d Y=%0d: got %0d expected %0d", VGA_X, VGA_Y, VGA_COLOUR,
-               VGA_X[2:0]);
-      end
+      end else
+        assert (VGA_COLOUR === DUT.colour) pass_pixels++;
+        else begin
+          fail_pixels++;
+          $error("Colour mismatch at X=%0d Y=%0d: got %0d expected %0d", VGA_X, VGA_Y, VGA_COLOUR,
+                 VGA_X[2:0]);
+        end
 
       // Assert boundaries
       assert (VGA_X <= 8'd159 && VGA_Y <= 7'd119)

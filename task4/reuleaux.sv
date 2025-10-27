@@ -175,8 +175,8 @@ module reuleaux (
         DRAW_C0, DRAW_C1, DRAW_C2: begin
           if (octant < 4'd8) begin
             //draw circle
-            s_vga_x <= 'x;
-            s_vga_y <= 'x;
+            // s_vga_x <= 'x;
+            // s_vga_y <= 'x;
             unique case (octant[2:0])
               3'd0: begin  // +x, +y
                 s_vga_x <= $signed(cur_cx) + $signed(offset_x);
@@ -232,7 +232,7 @@ module reuleaux (
       endcase
 
       //reinit offset coords for each circle
-      if ((p_state != n_state) && (p_state == DRAW_C0 || p_state == DRAW_C1 || p_state == DRAW_C2)) begin
+      if ((p_state != n_state)) begin
         offset_y <= 8'd0;
         offset_x <= radius_circle;
         crit <= 13'sd1 - $signed({5'd0, radius_circle});
