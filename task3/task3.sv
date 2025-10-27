@@ -41,14 +41,17 @@ module task3 (
   logic [2:0] colour_circle;
   logic [7:0] x_circle;
   logic [6:0] y_circle;
+  logic [7:0] radius = 8'd40;
+  logic [7:0] centre_x = 8'd80;
+  logic [6:0] centre_y = 7'd60;
 
   circle circle_u0 (
       .clk(CLOCK_50),
       .rst_n(reset),
       .colour(colour_in),
-      .centre_x(8'd80),
-      .centre_y(7'd60),
-      .radius(8'd40),
+      .centre_x(centre_x),
+      .centre_y(centre_y),
+      .radius(radius),
       .start(start),
       .done(done),
       .vga_x(x_circle),

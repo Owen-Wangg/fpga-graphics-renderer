@@ -77,6 +77,10 @@ module tb_rtl_task3 ();
     // Wait until done asserted
     wait (DUT.done);
     $display("Done asserted at time %0t", $time);
+    //try diff param
+    DUT.radius = 8'd20;
+    DUT.centre_x = 8'd50;
+    DUT.centre_y = 7'd30;
     SW[2:0] = 3'b101;
     #20;
     KEY[0] = 0;
